@@ -1,2 +1,878 @@
-# shopify-analytic-GA-4
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Shopify Compliance & Growth — Advisor Dashboard</title>
+
+<!-- Tailwind (utility helpers) + Font Awesome -->
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --green:#5b843c;
+  --teal:#004c3f;
+  --muted:#6b7280;
+  --border:#48604e;
+  --bg:#f4f6f8;
+  --telegram:#0088cc;
+  
+  /* Shopify/Wix Brand Colors */
+  --shopify-green: #00A651;
+  --shopify-purple: #6C5CE7;
+  --shopify-navy: #202C5C;
+  --shopify-light: #F8F9FA;
+  --wix-blue: #0073E6;
+  --text-primary: #1A1A1A;
+  --text-secondary: #8B9299;
+  --surface: #FFFFFF;
+}
+
+/* Shopify/Wix Base Styling */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--shopify-light);
+  color: var(--text-primary);
+  line-height: 1.5;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.focus-ring:focus{
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 166, 81, 0.15);
+  border-color: var(--shopify-green);
+}
+
+/* Shopify-style Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid #E1E5E9;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 4px 8px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.04);
+  transform: translateY(-2px);
+}
+
+/* Shopify-style Typography */
+h1, h2, h3, h4 {
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.shopify-heading {
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--shopify-green) 0%, var(--shopify-purple) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Shopify-style Buttons */
+.btn-shopify {
+  background: var(--shopify-green);
+  color: white;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.btn-shopify:hover {
+  background: #00954A;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 166, 81, 0.25);
+}
+
+.btn-shopify:active {
+  transform: translateY(0);
+}
+
+/* Wix-style Modern Buttons */
+.btn-wix {
+  background: var(--wix-blue);
+  color: white;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-wix::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.6s ease, height 0.6s ease;
+}
+
+.btn-wix:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+.btn-wix:hover {
+  background: #005BB5;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 115, 230, 0.3);
+}
+
+/* Shopify-style Progress Steps */
+.step-dot{
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #D1D5DB;
+  background: var(--surface);
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.step-dot.active{
+  background: var(--shopify-green);
+  color: white;
+  border-color: var(--shopify-green);
+  box-shadow: 0 0 0 4px rgba(0, 166, 81, 0.1);
+}
+
+.step-line{
+  height: 2px;
+  background: #E5E7EB;
+  flex: 1;
+  transition: all 0.3s ease;
+}
+
+.step-line.active{
+  background: var(--shopify-green);
+}
+
+/* Shopify-style Status Indicator */
+.status-shopify {
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  color: #15803D;
+  font-weight: 600;
+  position: relative;
+}
+
+.status-shopify::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  background: #22C55E;
+  border-radius: 50%;
+  animation: pulse-green 2s ease-in-out infinite;
+}
+
+@keyframes pulse-green {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Shopify-style Service Cards */
+.service-shopify {
+  background: var(--surface);
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 24px;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.service-shopify:hover {
+  border-color: var(--shopify-green);
+  box-shadow: 0 4px 16px rgba(0, 166, 81, 0.08);
+  transform: translateY(-1px);
+}
+
+.service-icon-shopify {
+  color: var(--shopify-green);
+  background: rgba(0, 166, 81, 0.1);
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+/* Wix-style Success Cards */
+.success-wix {
+  background: var(--surface);
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.25s ease;
+}
+
+.success-wix:hover {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  transform: translateY(-4px);
+}
+
+.success-metric {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--shopify-green);
+  margin-bottom: 8px;
+}
+
+/* Shopify-style Ticker */
+.ticker-wrapper {
+  overflow: hidden;
+  white-space: nowrap;
+  background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 100%);
+  border: 1px solid #BBF7D0;
+  border-radius: 12px;
+  padding: 16px 0;
+}
+
+.ticker {
+  display: inline-block;
+  padding-left: 100%;
+  animation: ticker 25s linear infinite;
+  font-weight: 600;
+  color: var(--shopify-green);
+  font-size: 16px;
+}
+@keyframes ticker { 0% { transform: translateX(0%); } 100% { transform: translateX(-100%); } }
+
+/* Wix-style Modal */
+.modal-wix {
+  background: rgba(26, 26, 26, 0.6);
+  backdrop-filter: blur(8px);
+}
+
+.modal-content-wix {
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  border: 1px solid #E5E7EB;
+}
+
+/* Shopify-style Inputs */
+.input-shopify {
+  border: 1.5px solid #D1D5DB;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 16px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  background: var(--surface);
+}
+
+.input-shopify:focus {
+  border-color: var(--shopify-green);
+  box-shadow: 0 0 0 3px rgba(0, 166, 81, 0.1);
+}
+
+/* Professional Profile Styling */
+.profile-professional {
+  position: relative;
+  border: 3px solid var(--shopify-green);
+  border-radius: 50%;
+  padding: 3px;
+  background: var(--surface);
+}
+
+/* Shopify-style Loading */
+.loading-shopify {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #E5E7EB;
+  border-top: 4px solid var(--shopify-green);
+  border-radius: 50%;
+  animation: spin-shopify 1s linear infinite;
+}
+
+@keyframes spin-shopify {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Responsive Design */
+@media(max-width:640px){
+  .card { padding: 20px !important; }
+  #dashboard { padding: 16px !important; }
+  .grid { gap: 16px !important; }
+  .steps-scroll { overflow-x:auto; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+  .steps-scroll::-webkit-scrollbar { display:none; }
+  h1 { font-size: 28px; }
+  h2 { font-size: 24px; }
+  h3 { font-size: 20px; }
+}
+
+@media(min-width:1024px){ 
+  #dashboard{
+    padding: 40px 48px !important;
+    max-width: 1200px;
+  }
+
+  .card{
+    padding: 32px !important;
+  }
+
+  .grid{
+    gap: 32px !important;
+  }
+
+  .services-grid{
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+
+  .stories-grid{
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+
+  section.max-w-5xl > div{
+    height:100%;
+  }
+}
+
+/* Animations */
+.animate-fade-in { 
+  animation: fadeIn 0.4s ease-out; 
+}
+
+@keyframes fadeIn { 
+  from{
+    opacity:0; 
+    transform:translateY(16px);
+  } 
+  to{
+    opacity:1; 
+    transform:translateY(0);
+  } 
+}
+
+.hidden { display: none !important; }
+
+/* Floating Widget Shopify Style */
+.widget-shopify {
+  background: var(--surface);
+  border: 1px solid #E1E5E9;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+.widget-header-shopify {
+  background: linear-gradient(135deg, var(--shopify-green) 0%, #00954A 100%);
+  padding: 20px;
+}
+
+/* FAB Shopify Style */
+.fab-shopify {
+  background: var(--shopify-green);
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  box-shadow: 0 4px 16px rgba(0, 166, 81, 0.3);
+  transition: all 0.2s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.fab-shopify:hover {
+  background: #00954A;
+  transform: scale(1.1);
+  box-shadow: 0 8px 24px rgba(0, 166, 81, 0.4);
+}
+
+/* Clean List Styling */
+.list-clean {
+  list-style: none;
+  padding: 0;
+}
+
+.list-clean li {
+  padding: 8px 0;
+  border-bottom: 1px solid #F3F4F6;
+  font-weight: 500;
+}
+
+.list-clean li:last-child {
+  border-bottom: none;
+}
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<section id="loading" class="min-h-screen flex items-center justify-center">
+  <div class="max-w-xl w-full p-6 text-center">
+    <img src="https://cdn.shopify.com/assets/images/logos/shopify-bag.png" class="mx-auto h-14 mb-4" alt="Shopify"/>
+    <h1 class="text-2xl font-semibold">Connecting you with a Specialist</h1>
+    <p class="text-sm text-[var(--muted)] mt-2">Preparing your secure session — this takes a moment.</p>
+    <div class="relative mx-auto mt-8 w-28 h-28">
+      <div class="w-28 h-28 rounded-full border-4 border-gray-200"></div>
+      <div class="absolute inset-0 rounded-full border-4 border-[var(--green)] border-t-transparent animate-spin"></div>
+      <div id="pct" class="absolute inset-0 flex items-center justify-center font-medium text-gray-700">0%</div>
+    </div>
+  </div>
+</section>
+
+<!-- Dashboard -->
+<main id="dashboard" class="hidden max-w-7xl mx-auto py-8 px-6 space-y-8 bg-shopify-light min-h-screen">
+  
+  <!-- Shopify-style Header -->
+  <header class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <img src="https://cdn.shopify.com/assets/images/logos/shopify-bag.png" alt="Shopify" class="h-10"/>
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900">Shopify Advisor</h1>
+          <p class="text-sm text-gray-600 font-medium">Helping merchants grow safely & profitably</p>
+        </div>
+      </div>
+      <div class="status-shopify inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold pl-6"> 
+        Connected
+      </div>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    
+    <!-- Left Column - Shopify Card Style -->
+    <aside class="card p-6 space-y-6 h-fit">
+      <div class="text-center">
+        <!-- Profile Image -->
+        <div class="profile-professional w-20 h-20 mx-auto mb-4">
+          <img src="https://i.pinimg.com/736x/2f/53/58/2f535867ec2ea063d07e3c4148d18cf8.jpg" alt="Juan Manuel" class="w-full h-full object-cover rounded-full">
+        </div>
+        <h2 class="text-xl font-bold text-gray-900">Juan Manuel</h2>
+        <p class="text-sm text-gray-600 font-medium">Shopify Compliance & Growth Specialist</p>
+      </div>
+
+      <p class="text-sm text-gray-700 leading-relaxed text-center">
+        I help Shopify store owners resolve compliance challenges and unlock growth with tailored marketing, SEO, and performance optimization strategies. Share your case to get started
+      </p>
+
+      <div class="space-y-3">
+        <button id="waOpenBtn" class="w-full inline-flex items-center justify-center gap-3 btn-shopify py-3 rounded-lg focus-ring font-semibold">
+          <i class="fa-brands fa-whatsapp"></i><span>Contact via WhatsApp</span>
+        </button>
+        <button onclick="openForm('telegram')" class="w-full inline-flex items-center justify-center gap-3 btn-wix py-3 rounded-lg focus-ring font-semibold">
+          <i class="fa-brands fa-telegram"></i><span>Contact via Telegram</span>
+        </button>
+        <button onclick="openForm('email')" class="w-full inline-flex items-center justify-center gap-3 bg-gray-900 hover:bg-gray-800 text-white py-3 rounded-lg focus-ring font-semibold transition-all duration-200">
+          <i class="fa-solid fa-envelope"></i><span>Contact via Email</span>
+        </button>
+      </div>
+
+      <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+        <h4 class="text-sm font-bold text-gray-900 mb-2">Advisor Stats</h4>
+        <div class="text-sm text-gray-700 font-medium">Expert • 5+ years • 50+ stores helped • Rating 4.9/5</div>
+      </div>
+    </aside>
+
+    <!-- Right Column -->
+    <section class="lg:col-span-2 space-y-6">
+      
+      <!-- Services Section - Shopify Style -->
+      <div class="card p-8">
+        <h3 class="shopify-heading text-2xl mb-6">Services & Benefits</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 services-grid">
+          <div class="service-shopify">
+            <div class="service-icon-shopify">
+              <i class="fa-solid fa-shield-halved text-xl"></i>
+            </div>
+            <h4 class="font-bold text-lg mb-2 text-gray-900">Compliance & Security</h4>
+            <p class="text-sm text-gray-600 leading-relaxed">Protect your store and payments with expert guidance.</p>
+          </div>
+          <div class="service-shopify">
+            <div class="service-icon-shopify">
+              <i class="fa-solid fa-bullhorn text-xl"></i>
+            </div>
+            <h4 class="font-bold text-lg mb-2 text-gray-900">Marketing & Sales Growth</h4>
+            <p class="text-sm text-gray-600 leading-relaxed">Boost your revenue with tailored campaigns and strategies.</p>
+          </div>
+          <div class="service-shopify">
+            <div class="service-icon-shopify">
+              <i class="fa-solid fa-chart-line text-xl"></i>
+            </div>
+            <h4 class="font-bold text-lg mb-2 text-gray-900">SEO & Store Visibility</h4>
+            <p class="text-sm text-gray-600 leading-relaxed">Improve search ranking and attract more customers.</p>
+          </div>
+          <div class="service-shopify">
+            <div class="service-icon-shopify">
+              <i class="fa-solid fa-gear text-xl"></i>
+            </div>
+            <h4 class="font-bold text-lg mb-2 text-gray-900">Shopify Best Practices</h4>
+            <p class="text-sm text-gray-600 leading-relaxed">Optimize your store operations and performance for success.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ticket Section -->
+      <div class="card p-6">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-sm text-gray-500 font-medium uppercase tracking-wide">Ticket</div>
+            <div class="text-3xl font-bold shopify-heading">#SA02-2097</div>
+          </div>
+          <div class="text-sm text-gray-600 text-right">
+            <div>Partner ID: <span class="font-bold text-gray-900">3855889</span></div>
+            <div class="mt-1">Status: <span class="text-green-700 font-bold">Active</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Case Progress Section -->
+      <div class="card p-6">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="shopify-heading text-xl">Case Progress</h3>
+          <div id="progressLabel" class="text-sm bg-green-50 text-green-700 px-3 py-1 rounded-full font-semibold border border-green-200">Step 2 of 4</div>
+        </div>
+
+        <div class="steps-scroll flex items-center gap-2">
+          <div class="flex items-center gap-2 min-w-[120px]">
+            <div class="step-dot active">1</div>
+            <div class="text-sm ml-2 whitespace-nowrap font-medium">Case Created</div>
+          </div>
+          <div class="step-line flex-1 bg-gray-300 active"></div>
+          <div class="flex items-center gap-2 min-w-[120px]">
+            <div class="step-dot active">2</div>
+            <div class="text-sm ml-2 whitespace-nowrap font-medium">Advisor Assigned</div>
+          </div>
+          <div class="step-line flex-1 bg-gray-300"></div>
+          <div class="flex items-center gap-2 min-w-[120px]">
+            <div class="step-dot">3</div>
+            <div class="text-sm ml-2 whitespace-nowrap font-medium">Pending Review</div>
+          </div>
+          <div class="step-line flex-1 bg-gray-300"></div>
+          <div class="flex items-center gap-2 min-w-[120px]">
+            <div class="step-dot">4</div>
+            <div class="text-sm ml-2 whitespace-nowrap font-medium">Active</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Merchant Success Stories -->
+      <div class="card p-8">
+        <h3 class="shopify-heading text-2xl mb-6">Recent Merchant Success Stories</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 stories-grid">
+          <div class="success-wix">
+            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=200&fit=crop" class="w-full h-40 object-cover" alt="conversion">
+            <div class="p-6">
+              <div class="success-metric">+30% conversion</div>
+              <p class="text-sm text-gray-600 leading-relaxed">Quick checkout fixes & trust badges boosted conversions by 30% in 2 weeks for a wellness brand.</p>
+            </div>
+          </div>
+          <div class="success-wix">
+            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=200&fit=crop" class="w-full h-40 object-cover" alt="seo">
+            <div class="p-6">
+              <div class="success-metric">+45% organic traffic</div>
+              <p class="text-sm text-gray-600 leading-relaxed">SEO audit + metadata improvements increased organic visits by 45% in 60 days for a home goods store.</p>
+            </div>
+          </div>
+          <div class="success-wix">
+            <img src="https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=400&h=200&fit=crop" class="w-full h-40 object-cover" alt="revenue">
+            <div class="p-6">
+              <div class="success-metric">+40% revenue</div>
+              <p class="text-sm text-gray-600 leading-relaxed">CRO & ad funnel optimization scaled revenue 40% quarter-over-quarter for a fashion merchant.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Case Study Section -->
+      <section class="max-w-5xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-3 gap-6 mt-6">
+        <div class="success-wix p-6 flex flex-col gap-4">
+          <img src="https://i.pinimg.com/736x/6c/71/e8/6c71e84df436880b442e6598dc4a999e.jpg" alt="Conversion lift chart" class="w-full h-40 sm:h-32 object-cover rounded-xl" />
+          <div>
+            <div class="success-metric text-lg">+30% Conversion Lift</div>
+            <p class="text-sm text-gray-600 leading-relaxed">Quick checkout fixes & trust badges boosted conversions by 30% in 2 weeks.</p>
+          </div>
+        </div>
+        <div class="success-wix p-6 flex flex-col gap-4">
+          <img src="https://i.pinimg.com/736x/e4/8f/df/e48fdf1b74b2471bf537193df06c01ac.jpg" alt="SEO visibility" class="w-full h-40 sm:h-32 object-cover rounded-xl" />
+          <div>
+            <div class="success-metric text-lg">SEO & Visibility Gains</div>
+            <p class="text-sm text-gray-600 leading-relaxed">SEO audit + metadata improvements increased organic visits by 45% in 60 days.</p>
+          </div>
+        </div>
+        <div class="success-wix p-6 flex flex-col gap-4">
+          <img src="https://i.pinimg.com/736x/fb/fa/1d/fbfa1dabc7dd0a3ceec42dd23e140a98.jpg" alt="Revenue growth graph" class="w-full h-40 sm:h-32 object-cover rounded-xl" />
+          <div>
+            <div class="success-metric text-lg">Quarterly Revenue +40%</div>
+            <p class="text-sm text-gray-600 leading-relaxed">CRO & ad funnel tweaks scaled revenue 40% quarter-over-quarter for a fashion merchant.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Comprehensive Store Growth Services -->
+      <div class="card p-8">
+        <h3 class="shopify-heading text-2xl mb-4">Comprehensive Store Growth Services</h3>
+        <p class="text-base text-gray-700 mb-6 font-medium">Our certified specialist network provides end-to-end merchant support:</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <ul class="list-clean space-y-2">
+            <li class="flex items-center gap-3">
+              <div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-check text-green-600 text-xs"></i>
+              </div>
+              <span class="text-gray-800 font-medium">Store compliance audit & policy review</span>
+            </li>
+            <li class="flex items-center gap-3">
+              <div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-check text-green-600 text-xs"></i>
+              </div>
+              <span class="text-gray-800 font-medium">Technical SEO optimization & site speed improvements</span>
+            </li>
+            <li class="flex items-center gap-3">
+              <div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-check text-green-600 text-xs"></i>
+              </div>
+              <span class="text-gray-800 font-medium">Conversion rate optimization & A/B testing</span>
+            </li>
+            <li class="flex items-center gap-3">
+              <div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-check text-green-600 text-xs"></i>
+              </div>
+              <span class="text-gray-800 font-medium">Shopify Plus migration & custom development</span>
+            </li>
+            <li class="flex items-center gap-3">
+              <div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-check text-green-600 text-xs"></i>
+              </div>
+              <span class="text-gray-800 font-medium">Payment gateway optimization & fraud prevention</span>
+            </li>
+          </ul>
+          <ul class="list-clean space-y-2">
+            <li class="flex items-center gap-3">
+              <div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-check text-green-600 text-xs"></i>
+              </div>
+              <span class="text-gray-800 font-medium">Marketing automation & customer retention strategies</span>
+            </li>
+            <li class="flex items-center gap-3">
+              <div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-check text-green-600 text-xs"></i>
+              </div>
+              <span class="text-gray-800 font-medium">App integration & workflow optimization</span>
+            </li>
+            <li class="flex items-center gap-3">
+              <div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-check text-green-600 text-xs"></i>
+              </div>
+              <span class="text-gray-800 font-medium">Analytics setup & performance monitoring</span>
+            </li>
+            <li class="flex items-center gap-3">
+              <div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-check text-green-600 text-xs"></i>
+              </div>
+              <span class="text-gray-800 font-medium">Security headers & GDPR compliance implementation</span>
+            </li>
+            <li class="flex items-center gap-3">
+              <div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-check text-green-600 text-xs"></i>
+              </div>
+              <span class="text-gray-800 font-medium">24/7 merchant support & emergency response</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Sliding Ticker Text -->
+      <div class="ticker-wrapper">
+        <div class="ticker">
+          🚀 Boost your Shopify store performance! • ⚡ Resolve compliance issues instantly! • 📈 Increase your SEO visibility and sales! • 💡 Expert marketing guidance!
+        </div>
+      </div>
+    </section>
+  </div> <!-- END grid -->
+</main>
+
+<!-- Modal Contact Form -->
+<div id="modal" class="fixed inset-0 hidden items-center justify-center z-50 px-4 modal-wix">
+  <div class="modal-content-wix w-full max-w-2xl p-8 animate-fade-in">
+    <div class="flex items-start justify-between mb-6">
+      <div>
+        <h3 class="text-2xl font-bold text-gray-900">Contact Advisor</h3>
+        <div class="text-sm text-gray-600 mt-1">Ticket <span id="ticketRef" class="font-bold text-gray-900">#ST02-008</span></div>
+      </div>
+      <button aria-label="Close" id="modalCloseBtn" class="text-gray-500 hover:text-gray-800 p-2 rounded-lg hover:bg-gray-100 transition-colors">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
+    </div>
+    <form id="contactForm" class="mt-6 space-y-6" onsubmit="handleSubmit(event)">
+      <input type="hidden" id="methodField" />
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Ticket ID</label>
+          <input id="ticketInput" type="text" value="#ST02-008" readonly class="input-shopify w-full bg-gray-50" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Store URL</label>
+          <input id="storeInput" type="text" class="input-shopify w-full" placeholder="yourstore.myshopify.com" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Email address</label>
+          <input id="emailInput" type="text" required class="input-shopify w-full" placeholder="you@example.com" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Issue type</label>
+          <select id="issueInput" required class="input-shopify w-full">
+            <option value="">Select an issue</option>
+            <option>Compliance Warning</option>
+            <option>Checkout or Payment Issues</option>
+            <option>Store Visibility / SEO</option>
+            <option>Sales Performance</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">Your name</label>
+        <input id="nameInput" type="text" required class="input-shopify w-full" />
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">Message</label>
+        <textarea id="messageInput" rows="4" required class="input-shopify w-full" placeholder="Summary of the issue..."></textarea>
+      </div>
+      <div class="flex items-center justify-end gap-4 pt-4">
+        <button type="button" id="cancelBtn" class="px-6 py-3 rounded-lg border border-gray-300 font-semibold hover:bg-gray-50 transition-colors">Cancel</button>
+        <button id="submitBtn" type="submit" class="btn-shopify px-8 py-3 rounded-lg inline-flex items-center gap-2 font-semibold">
+          <span class="label">Submit</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Floating WhatsApp/Telegram/Email Widget -->
+<div id="whatsappPopup" class="fixed bottom-20 right-6 w-80 hidden z-50">
+  <div class="widget-shopify animate-fade-in">
+    <div class="widget-header-shopify text-white flex items-center gap-4">
+      <img id="waStaffImg" src="https://i.pravatar.cc/80?img=12" alt="Advisor" class="w-12 h-12 rounded-full border-2 border-white">
+      <div class="flex-1">
+        <div class="font-bold text-lg">Juan Manuel</div>
+        <div class="text-sm opacity-90">Shopify Compliance & Growth Specialist</div>
+      </div>
+      <button id="waCloseBtn" class="text-white/90 hover:text-white p-2 rounded-lg hover:bg-white/10 transition-colors">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="p-6 text-sm text-gray-700 leading-relaxed">
+      👋 Hi — I help you with compliance, payments, SEO, marketing & sales. Start a chat and I'll guide you through.
+    </div>
+    <div class="px-6 pb-6 space-y-3">
+      <a href="https://wa.me/2349135251130" target="_blank" class="w-full block btn-shopify text-white py-3 rounded-lg text-center font-semibold">
+        <i class="fa-brands fa-whatsapp mr-2"></i> Start Chat
+      </a>
+      <a href="https://t.me/JuanShopifyadvisor" target="_blank" class="w-full block btn-wix text-white py-3 rounded-lg text-center font-semibold">
+        <i class="fa-brands fa-telegram mr-2"></i> Message (Telegram)
+      </a>
+      <a href="mailto:juan.shopifyagent@gmail.com" class="w-full block bg-gray-900 hover:bg-gray-800 text-white py-3 rounded-lg text-center font-semibold transition-colors">
+        <i class="fa-solid fa-envelope mr-2"></i> Send Email
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Trigger Button -->
+<button id="waTriggerBtn" class="fab-shopify fixed bottom-6 right-6 z-50 text-white">
+  <i class="fa-brands fa-whatsapp text-2xl"></i>
+</button>
+
+<script>
+// Loading animation
+const loading = document.getElementById('loading');
+const dashboard = document.getElementById('dashboard');
+const pct = document.getElementById('pct');
+let value = 0;
+const t = setInterval(()=>{
+  value = Math.min(100,value + Math.floor(Math.random()*7)+3);
+  pct.textContent = value + '%';
+  if(value>=100){
+    clearInterval(t);
+    loading.classList.add('hidden');
+    dashboard.classList.remove('hidden');
+  }
+},110);
+
+// Modal & widgets
+const modal = document.getElementById('modal');
+const contactForm = document.getElementById('contactForm');
+const methodField = document.getElementById('methodField');
+const waPopup = document.getElementById('whatsappPopup');
+
+document.getElementById('waTriggerBtn').addEventListener('click', ()=> waPopup.classList.toggle('hidden'));
+document.getElementById('waCloseBtn').addEventListener('click', ()=> waPopup.classList.add('hidden'));
+document.getElementById('waOpenBtn').addEventListener('click', ()=> openForm('whatsapp'));
+document.getElementById('cancelBtn').addEventListener('click', ()=> closeForm());
+document.getElementById('modalCloseBtn').addEventListener('click', ()=> closeForm());
+
+function openForm(method){
+  methodField.value = method;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+function closeForm(){
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+  contactForm.reset();
+}
+
+// Submission
+function handleSubmit(e){
+  e.preventDefault();
+  const method = methodField.value;
+  const ticket = document.getElementById('ticketInput').value;
+  const store = document.getElementById('storeInput').value;
+  const email = document.getElementById('emailInput').value;
+  const issue = document.getElementById('issueInput').value;
+  const name = document.getElementById('nameInput').value;
+  const message = document.getElementById('messageInput').value;
+  let url='';
+  const body = encodeURIComponent(
+    'Ticket: ' + ticket + '\n' +
+    'Name: ' + name + '\n' +
+    'Email: ' + email + '\n' +
+    'Store: ' + store + '\n' +
+    'Issue: ' + issue + '\n' +
+    'Message: ' + message
+  );
+
+  if(method==='whatsapp') url='https://wa.me/2349135251130?text=' + body;
+  else if(method==='telegram') url='https://t.me/JuanShopifyadvisor'; // <- TELEGRAM LINK
+  else if(method==='email') url='mailto:juan.shopifyagent@gmail.com?subject=Support Request&body=' + body;
+
+  window.open(url,'_blank');
+}
+</script>
+
+</body>
+</html># shopify-analytic-GA-4
 shopify analytic GA-4
